@@ -11,6 +11,7 @@ import { ControlNotice } from './commands';
 import { useVehicleControls } from './controls';
 import { widgetBridge } from '../../platform/widgets';
 import type { WidgetControlRequest } from '../../platform/widgets';
+import { nativeSettings } from '../../platform/settings';
 import { hasSurfacePin, removeSurfacePin, saveSurfacePin, surfacePinQueryKey, validOperationPin } from '../../platform/operationAuth';
 import type { ControlSurface } from '../../platform/operationAuth';
 import { RemoteCommandError } from '../../data/cloud/remote';
@@ -267,21 +268,51 @@ export function WidgetPreview() {
   const phone = platform === 'android' || (platform === 'web' && /Android/i.test(navigator.userAgent)) ? 'android' : 'ios';
   const title = platform === 'ios' ? '桌面卡片与控制中心' : '桌面卡片与快捷方式';
   const [size, setSize] = useState<WidgetSize>('medium');
+  const [width, setWidth] = useState<4 | 5>(4);
+  const [pinHelp, setPinHelp] = useState(false);
+  const pinTimer = useRef<number>();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  async function pin() {
-    if (!await widgetBridge.pin(size, size === 'small' ? 2 : width)) return navigate('/widgets/guide');
-    // Recheck placement after the system's confirmation sheet closes.
-    window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['large-widget-installed'] }), 4000);
-  }
-  const [width, setWidth] = useState<4 | 5>(4);
   const [params] = useSearchParams();
   const guide = useMatch('/widgets/guide');
   const { current, range, state, model, commands, controls, rangeLabel, power } = useWidgetData();
   const colors = Object.fromEntries(Object.entries(widgetPalette[model.colorScheme]).map(([role, color]) => ['--widget-' + role, color]));
   const fromMine = params.get('from') === 'mine';
+  const widgetsPath = '/widgets' + (fromMine ? '?from=mine' : '');
+  const guidePath = '/widgets/guide' + (fromMine ? '?from=mine' : '');
   const scope = widgetDirectScope(model);
-  if (guide) return <SettingsPage title="添加到桌面" parent={title} back="/widgets" className="widget-guide">
+  useEffect(() => () => { window.clearTimeout(pinTimer.current); }, []);
+  async function pin() {
+    if (platform !== 'android') return navigate(guidePath);
+    window.clearTimeout(pinTimer.current);
+    let blurred = false;
+    const onBlur = () => { blurred = true; };
+    const onVisibility = () => { if (document.hidden) blurred = true; };
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibility);
+    const cleanup = () => {
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+    const requested = await widgetBridge.pin(size, size === 'small' ? 2 : width);
+    if (!requested) {
+      cleanup();
+      return navigate(guidePath);
+    }
+    model.setToast('已请求添加到桌面，请在系统弹窗中确认');
+    // Recheck placement after the system's confirmation sheet closes.
+    window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['large-widget-installed'] }), 4000);
+    pinTimer.current = window.setTimeout(() => {
+      cleanup();
+      if (!blurred) {
+        setPinHelp(true);
+        model.setToast('未弹出系统确认框，请检查桌面快捷方式权限或手动添加');
+      } else {
+        setPinHelp(false);
+      }
+    }, 700);
+  }
+  if (guide) return <SettingsPage title="添加到桌面" parent={title} back={widgetsPath} className="widget-guide">
     <ol>{widgetSteps[phone].map(([title, text], index) =>
       <li key={title}><span>{index + 1}</span><div><b>{title}</b><p>{text}</p></div></li>)}</ol>
   </SettingsPage>;
@@ -338,12 +369,25 @@ export function WidgetPreview() {
     </div>
     {phone === 'android' && size !== 'small' && <div className="widget-columns">桌面宽度
       <Seg current={width} options={[[4, '4 列'], [5, '5 列']]} choose={setWidth} label="桌面宽度" /></div>}
-    {platform === 'android' && <button type="button" className="btn accent widget-pin" onClick={pin}>
+    {(platform === 'android' || platform === 'web') && <button type="button" className="btn accent widget-pin" onClick={() => void pin()}>
       添加 {size === 'small' ? '2×2' : columns + (large ? '×4' : '×2')} 到桌面
     </button>}
+    {platform === 'android' && pinHelp && <div className="hint warn widget-pin-help" role="status">
+      <Icon name="info" size={16} />
+      <div>
+        <b>未弹出系统添加确认框？</b>
+        <p className="tiny muted">部分桌面会直接将卡片放到桌面最后一屏；若桌面未出现卡片，请开启系统的「桌面快捷方式」权限后重试，或按手动指南长按桌面添加。</p>
+        <div className="widget-pin-help-actions">
+          <button type="button" className="btn secondary sm" onClick={() => void nativeSettings.open({ target: 'app' }).catch(() => navigate(guidePath))}>开启桌面快捷方式权限</button>
+          <button type="button" className="btn secondary sm" onClick={() => navigate(guidePath)}>查看手动添加步骤</button>
+        </div>
+      </div>
+    </div>}
     <SurfaceControlSettings key={'widget:' + scope} surface="widget" scope={scope} />
     {(platform === 'ios' || platform === 'android') &&
       <SurfaceControlSettings key={'shortcut:' + scope} surface="shortcut" scope={scope} shortcutsTo={'/quick-controls?from=widgets' + (fromMine ? '&entry=mine' : '')} />}
-    <Row list icon="layout" title={platform === 'android' ? '手动添加指南' : '添加到桌面'} to="/widgets/guide" keepOrigin />
+    <Section>
+      <Row list icon="layout" title={platform === 'android' ? '手动添加指南' : '添加到桌面'} to={guidePath} keepOrigin />
+    </Section>
   </SettingsPage>;
 }

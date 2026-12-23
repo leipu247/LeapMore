@@ -25,6 +25,7 @@ import { VehicleControl } from './features/vehicle/VehicleControl';
 import { CabinRemotePage } from './features/vehicle/ProximityPage';
 import { SentryCheck } from './features/vehicle/useLiveSentry';
 import { ControlsProvider } from './features/vehicle/controls';
+import { useHomeBackdrop } from './data/homeBackdrop';
 import { useModelContext, useNotice } from './features/context';
 import { useSetting } from './data/preferences';
 import { IosTabBar, SlidingSelector } from './ui/SlidingSelector';
@@ -156,8 +157,8 @@ function ScreenNotice({ checkUpdates }: { checkUpdates: boolean }) {
 function Screen() {
   useIosEdgeBack();
   const m = useModelContext();
-  const [experimentalGlass, setExperimentalGlass] = useSetting('experimentalLiquidGlass', false);
-  const [androidGlass, setAndroidGlass] = useSetting('androidGlassNavigation', false);
+  const [experimentalGlass, setExperimentalGlass] = useSetting('experimentalLiquidGlass', true);
+  const [androidGlass, setAndroidGlass] = useSetting('androidGlassNavigation', true);
   const platform = Capacitor.getPlatform();
   const liquidGlass = (platform === 'android' && androidGlass === true) || (platform === 'web' && experimentalGlass === true);
   const { command } = useCommands();
@@ -172,8 +173,9 @@ function Screen() {
   const atHome = path === '/home';
   const atAppearance = path === '/appearance';
   const scene = useVehicleScene();
+  const homeBackdrop = useHomeBackdrop(m.cockpitTheme);
   const dark = m.colorScheme === 'dark';
-  const nightSky = scene === 'night' || scene === 'aurora' || (atHome && dark);
+  const nightSky = atHome ? homeBackdrop.resolved.darkHero : scene === 'night' || scene === 'aurora' || dark;
   useSystemBars(platform, path, scene, dark, nightSky);
   const atEnergy = path === '/energy';
   const navigationHidden = usePageScroll(body, scrollingPage, {

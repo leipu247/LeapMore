@@ -239,8 +239,8 @@ function FavoriteAddresses({ blocked, navigateTo, mapAvailable, showFavorite, re
             </div>}
         </div>;
       })}
-      {!m.favorites.length && <p className="tiny muted">暂无常用地址</p>}
-      <button type="button" className="favorite-add" aria-label="新增地址" onClick={start}><Icon name="plus" size={17} /></button>
+      {!m.favorites.length && <p className="tiny muted favorite-empty">暂无常用地址</p>}
+      <button type="button" className="favorite-add" aria-label="新增常用地址" onClick={start}><Icon name="plus" size={16} /><span>新增常用地址</span></button>
       {editing && Object.keys(readSetting<Record<string, Favorite[]>>('favorites', {})).length > 0 &&
         <p className="tiny muted">旧版常用地址未记录所属账号，请为当前账号重新添加。</p>}
     </Section>

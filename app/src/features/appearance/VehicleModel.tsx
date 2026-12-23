@@ -12,7 +12,9 @@ import { cloud3DQueryKey, dropCloud3D } from '../../data/cloud/modelCache';
 import { startModelTrace, viewerDiagnosticStep } from '../../data/modelDiagnostics';
 import { asset, hasLocalCarAssets } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
+import { useHomeStageHotspots } from '../../data/homeBackdrop';
 import { useModelContext } from '../context';
+import { HomeCarHotspots, InteractiveCarStage, type ProjectedHotspots } from '../vehicle/InteractiveCarStage';
 import type { MarketSelection } from './MarketPicker';
 
 export type Face = 'front' | 'rear' | 'left' | 'right' | 'top';
@@ -203,7 +205,7 @@ type OrbitMessage = { t: 'orbit'; azimuth: number; pitch: number; zoom: number }
   { t: 'orbit-release'; azimuth: number; pitch: number } | { t: 'orbit-stop' } | { t: 'orbit-reset'; animate: boolean };
 type PointerSample = { x: number; y: number; at: number };
 
-function OrbitSurface({ home, send }: { home: boolean; send: (message: OrbitMessage) => void }) {
+function OrbitSurface({ home, send, onDragging }: { home: boolean; send: (message: OrbitMessage) => void; onDragging?: (dragging: boolean) => void }) {
   const surface = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, PointerSample>());
   const gesture = useRef({ start: 0, dragged: false, pinched: false });
@@ -224,6 +226,7 @@ function OrbitSurface({ home, send }: { home: boolean; send: (message: OrbitMess
 
   function cancelPointer(id: number) {
     if (!pointers.current.delete(id)) return;
+    if (!pointers.current.size) onDragging?.(false);
     gesture.current.pinched = true;
     velocity.current = null;
     lastTap.current = null;
@@ -249,7 +252,10 @@ function OrbitSurface({ home, send }: { home: boolean; send: (message: OrbitMess
       const dx = point.x - next.x, dy = point.y - next.y;
       if (!other && !gesture.current.dragged && Math.hypot(dx, dy) < 5) return;
       pointers.current.set(event.pointerId, next);
-      gesture.current.dragged = true;
+      if (!gesture.current.dragged) {
+        gesture.current.dragged = true;
+        onDragging?.(true);
+      }
       lastTap.current = null;
       if (other) {
         const before = Math.hypot(point.x - other.x, point.y - other.y);
@@ -267,6 +273,7 @@ function OrbitSurface({ home, send }: { home: boolean; send: (message: OrbitMess
       const point = pointers.current.get(event.pointerId);
       if (!point) return;
       pointers.current.delete(event.pointerId);
+      if (!pointers.current.size) onDragging?.(false);
       const { start, dragged, pinched } = gesture.current;
       if (pinched || pointers.current.size) return;
       const speed = velocity.current;
@@ -342,9 +349,23 @@ export function VehicleModel({ visual, home = false, editingWrap = false, onStat
     }
     target?.postMessage({ t: 'visibility', visible: latestVisibility.current }, origin);
   }, [isolated]);
+  const [showHotspots, setShowHotspots] = useHomeStageHotspots();
+  const [orbitAzimuthDeg, setOrbitAzimuthDeg] = useState(0);
+  const [orbitDragging, setOrbitDragging] = useState(false);
+  const [cloudHotspots, setCloudHotspots] = useState<ProjectedHotspots | null>(null);
   const sendOrbit = useCallback((message: OrbitMessage) => {
     frame.current?.contentWindow?.postMessage(message, isolated ? '*' : location.origin);
+    if (message.t === 'orbit') {
+      setOrbitAzimuthDeg(prev => prev - (message.azimuth * 180) / Math.PI);
+    } else if (message.t === 'orbit-reset') {
+      setOrbitAzimuthDeg(0);
+    }
   }, [isolated]);
+  useEffect(() => {
+    setOrbitAzimuthDeg(0);
+    setOrbitDragging(false);
+    setCloudHotspots(null);
+  }, [viewer]);
   useEffect(() => { onStatus?.(status); }, [onStatus, status]);
   useEffect(() => {
     if (!viewer) return;
@@ -362,6 +383,9 @@ export function VehicleModel({ visual, home = false, editingWrap = false, onStat
         }
       }
       if (event.data?.t === 'appearance-request') sendPresentation();
+      if (event.data?.t === 'home-hotspots' && event.data.points && typeof event.data.points === 'object') {
+        setCloudHotspots(event.data.points as ProjectedHotspots);
+      }
       if (event.data?.t === 'ready' && event.data.full === true) setPhase('full');
       if (event.data?.t === 'err' && event.data?.msg !== '完整模型未就绪，当前显示简化车模') setPhase('unavailable');
     }
@@ -408,9 +432,54 @@ export function VehicleModel({ visual, home = false, editingWrap = false, onStat
         status === 'missing' ? '零跑云暂未提供车模素材' : '3D 车模暂不可用'}</span>
       {visual.canRetryModel && <button className="link" onClick={visual.retryModel}>重新加载车模</button>}
     </div>}
-    {visible && status === 'full' && <OrbitSurface key={String(home)} home={home} send={sendOrbit} />}
+    {visible && status === 'full' && <OrbitSurface key={String(home)} home={home} send={sendOrbit} onDragging={home ? setOrbitDragging : undefined} />}
+    {home && !(status === '2d' && image) && (
+      <>
+        <HomeCarHotspots
+          azimuth={orbitAzimuthDeg}
+          points={status === 'full' ? cloudHotspots : null}
+          iframeSpace={status === 'full' && !!cloudHotspots}
+          interacting={orbitDragging}
+        />
+        <div className="home-stage-hud" data-no-tab-swipe role="toolbar" aria-label="3D 展车台控制">
+          {viewer && visible && status === 'full' && (
+            <>
+              <button
+                type="button"
+                className="home-stage-chip"
+                onClick={() => sendOrbit({ t: 'orbit', azimuth: Math.PI / 4, pitch: 0, zoom: 1 })}
+              >
+                <Icon name="whirl" size={13} />
+                <span>旋转视角</span>
+              </button>
+              {Math.abs(orbitAzimuthDeg) > 4 && (
+                <button
+                  type="button"
+                  className="home-stage-chip"
+                  data-active="true"
+                  onClick={() => sendOrbit({ t: 'orbit-reset', animate: true })}
+                >
+                  <span>复位</span>
+                </button>
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            className="home-stage-chip"
+            data-active={showHotspots || undefined}
+            aria-pressed={showHotspots}
+            onClick={() => setShowHotspots(!showHotspots)}
+          >
+            <Icon name="locate" size={13} />
+            <span>触控点</span>
+          </button>
+        </div>
+      </>
+    )}
     {status === '2d' && <>
-      {image ? <img className="static3d contain" data-landscape={visual.demoC10 || undefined} src={image} alt="车辆外观" referrerPolicy="no-referrer" onError={() => visual.failPicture(image)} /> :
+      {image ? (home ? <InteractiveCarStage image={image} landscape={visual.demoC10 || undefined} active={visible && home} onImageError={() => visual.failPicture(image)} /> :
+        <img className="static3d contain" data-landscape={visual.demoC10 || undefined} src={image} alt="车辆外观" referrerPolicy="no-referrer" onError={() => visual.failPicture(image)} />) :
         <div className="car-image-missing"><Icon name="car" size={72} />{!home && <><span role="status">{visual.pictureNote}</span>
           {visual.canRetryPicture && <button className="link" onClick={visual.retryPicture}>重新加载外观图</button>}</>}</div>}
       {!home && visual.picture?.[0] !== 'local' && <div className="c3d-badge">{visual.picture?.[0] === 'vin' ? 'VIN 原车图' : visual.picture?.[0] === 'market' && visual.market ? visual.market.model + ' · ' + visual.market.year + ' · 2D 商城' : '2D 外观'}</div>}

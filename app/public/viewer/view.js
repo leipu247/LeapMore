@@ -1,5 +1,5 @@
 // 包装页只调用查看器能力，模型与查看器文件保持原样。版本与 car3d.py 同步。
-const WRAPPER_VERSION = 38;
+const WRAPPER_VERSION = 39;
 const q = new URLSearchParams(window.viewerParams||location.search);
 const year = q.get("year");
 let homeView = q.has('home');
@@ -81,10 +81,77 @@ function skyNode(){
   sceneOf()?.traverse(o=>{if(o.material?.uniforms?.nightTexture)skyCache=o});
   return skyCache;
 }
+let lastHotspotKey='';
+function projectHomeHotspots(){
+  if(!appViewer||!homeView||!released||!full||innerWidth<=0||innerHeight<=0)return;
+  const v=window.viewer,cam=v?.camera,box=carBounds();
+  if(!cam||!box)return;
+  cam.updateMatrixWorld?.();
+  const wheels=wheelPoints();
+  const center=box.min.clone().add(box.max).multiplyScalar(.5);
+  const sizeX=Math.max(.5,box.max.x-box.min.x),sizeY=Math.max(.5,box.max.y-box.min.y),sizeZ=Math.max(.5,box.max.z-box.min.z);
+  let frontDir,sideDir,halfLen,halfWidth;
+  if(wheels[0]&&wheels[1]&&wheels[2]&&wheels[3]){
+    // (LF+RF)/2 - (LR+RR)/2 is immune to LF/RF node mirroring in FBX assets
+    const frontMid=wheels[0].clone().add(wheels[1]).multiplyScalar(.5);
+    const rearMid=wheels[2].clone().add(wheels[3]).multiplyScalar(.5);
+    const axleVec=frontMid.clone().sub(rearMid);
+    halfLen=Math.max(.4,axleVec.length()*.5);
+    frontDir=axleVec.clone().setY(0).normalize();
+    sideDir=frontDir.clone().set(-frontDir.z,0,frontDir.x).normalize();
+    halfWidth=Math.max(.42,wheels[0].distanceTo(wheels[1])*.52);
+  }else{
+    const zLong=sizeZ>=sizeX;
+    frontDir=box.min.clone().set(zLong?0:1,0,zLong?1:0);
+    sideDir=box.min.clone().set(zLong?-1:0,0,zLong?0:1);
+    halfLen=(zLong?sizeZ:sizeX)*.34;
+    halfWidth=(zLong?sizeX:sizeZ)*.45;
+  }
+  const camRel=cam.position.clone().sub(center);
+  // sideSign * sideDir always points toward the camera-facing side of the car
+  const sideSign=camRel.dot(sideDir)>=0?1:-1;
+  const doorPos=center.clone().addScaledVector(sideDir,sideSign*halfWidth*.98).addScaledVector(frontDir,halfLen*.08);
+  doorPos.y=box.min.y+sizeY*.54;
+  const roofPos=center.clone().addScaledVector(sideDir,sideSign*halfWidth*.48).addScaledVector(frontDir,halfLen*.06);
+  roofPos.y=box.min.y+sizeY*.82;
+  const rearAxle=wheels[2]&&wheels[3]?wheels[2].clone().add(wheels[3]).multiplyScalar(.5):center.clone().addScaledVector(frontDir,-halfLen);
+  const trunkPos=rearAxle.clone().addScaledVector(frontDir,-halfLen*.46);
+  trunkPos.y=box.min.y+sizeY*.62;
+  let tirePos=null;
+  const validWheels=wheels.filter(Boolean);
+  if(validWheels.length){
+    let nearest=validWheels[0],bestDist=Infinity;
+    for(const w of validWheels){
+      const d=cam.position.distanceToSquared(w);
+      if(d<bestDist){bestDist=d;nearest=w;}
+    }
+    tirePos=nearest.clone().addScaledVector(sideDir,sideSign*halfWidth*.12);
+  }else{
+    const frontSign=camRel.dot(frontDir)>=-.25?1:-1;
+    tirePos=center.clone().addScaledVector(sideDir,sideSign*halfWidth*.94).addScaledVector(frontDir,frontSign*halfLen*.96);
+    tirePos.y=box.min.y+sizeY*.24;
+  }
+  const h=innerHeight+(v.viewportSetter?.__cur_offset__||0);
+  const toScreen=pt=>{
+    const n=pt.clone().project(cam);
+    if(!Number.isFinite(n.x)||!Number.isFinite(n.y)||n.z>1)return null;
+    const x=bound(Math.round(((n.x+1)*innerWidth/2)/innerWidth*1000)/10,8,92);
+    const y=bound(Math.round(((1-n.y)*h/2)/innerHeight*1000)/10,16,88);
+    return [x,y];
+  };
+  const points={lock:toScreen(doorPos),roof:toScreen(roofPos),trunk:toScreen(trunkPos),tires:toScreen(tirePos)};
+  if(!points.lock||!points.roof||!points.trunk||!points.tires)return;
+  const key=JSON.stringify(points);
+  if(key===lastHotspotKey)return;
+  lastHotspotKey=key;
+  post({t:'home-hotspots',points});
+}
 function redraw(){
   const v=window.viewer, s=sceneOf();
   if(!v?.renderer||!v.camera||!s||(appViewer&&released&&!canDraw()))return false;
-  v.renderer.render(s,v.camera);return true;
+  v.renderer.render(s,v.camera);
+  if(homeView&&released)projectHomeHotspots();
+  return true;
 }
 function guardRenderer(){
   const renderer=window.viewer?.renderer;
@@ -92,7 +159,11 @@ function guardRenderer(){
   renderer.__leapVisibilityGuard=true;
   const render=renderer.render;
   renderer.render=function(...args){
-    if(!released||canDraw())return render.apply(this,args);
+    if(!released||canDraw()){
+      const out=render.apply(this,args);
+      if(homeView&&released)projectHomeHotspots();
+      return out;
+    }
   };
 }
 // setRadius 会 reset 相机方向；只在整车定景时用，后续尺寸变化保留用户旋转角度。
@@ -1008,7 +1079,7 @@ async function reveal(){
   applyPose();
   configureCamera();
   setTireView(pose.tires===1);await nextFrame();await nextFrame();redraw();projectTires();
-  document.documentElement.classList.remove("pending");released=true;syncMotion();scheduleSurface();
+  document.documentElement.classList.remove("pending");released=true;lastHotspotKey='';projectHomeHotspots();syncMotion();scheduleSurface();
   post({t:"ready",full,ms:performance.now()-started});
 }
 window.onFirstFrame=()=>{

@@ -8,6 +8,7 @@ export function capturePage(root: HTMLElement, viewport: HTMLElement, className:
   // A cloned page has no running animations or intersection callbacks.
   page.querySelectorAll('.dm-rolls').forEach(layer => layer.remove());
   page.querySelectorAll('[data-motion-wait]').forEach(mark => mark.removeAttribute('data-motion-wait'));
+  page.querySelectorAll<HTMLElement>('[style*="--rim-filter"]').forEach(el => el.style.removeProperty('--rim-filter'));
   page.querySelectorAll('.glass-filter-defs, .glass-refraction').forEach(layer => layer.remove());
   page.querySelectorAll('[data-refracting]').forEach(bar => bar.removeAttribute('data-refracting'));
   page.querySelectorAll<HTMLElement>('[data-edge-refraction]').forEach(bar => {

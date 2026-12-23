@@ -2,16 +2,14 @@ import type { ReactNode } from 'react';
 import { ParentPageLink } from '../../ui/pageNavigation';
 import { Icon } from '../../ui/Icon';
 
-export function SettingsHeader({ title, back = '/mine', parent = '我的', action }: {
+export function SettingsHeader({ title, back = '/mine', action }: {
   title: string; back?: string; parent?: string; action?: ReactNode;
 }) {
-  return <>
-    <header className="settings-back">
-      <ParentPageLink to={back} aria-label="返回" data-page-back><Icon name="back" size={18} />{parent}</ParentPageLink>
-      {action}
-    </header>
-    {title && <h1 className="settings-title">{title}</h1>}
-  </>;
+  return <header className="appbar settings-back">
+    <ParentPageLink className="iconbtn" to={back} aria-label="返回" data-page-back><Icon name="back" size={18} /></ParentPageLink>
+    <div className="grow">{title && <div className="title settings-title">{title}</div>}</div>
+    {action}
+  </header>;
 }
 
 export function SettingsPage({ title, back, parent, className = '', children }: {

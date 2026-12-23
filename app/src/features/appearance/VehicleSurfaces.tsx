@@ -2,14 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Home } from '../vehicle/Home';
 import { AppearancePage } from './pages';
 import type { AppearancePanel } from './pages';
-import { useHomeTileButtons, useVehicleVisual, VehicleModel } from './VehicleModel';
+import { useVehicleVisual, VehicleModel } from './VehicleModel';
 import type { Face, ModelStatus } from './VehicleModel';
 
 export function VehicleSurfaces({ view, nightSky }: { view: 'home' | 'appearance' | null; nightSky: boolean }) {
   const [paused, setPaused] = useState(false);
   const [status, setStatus] = useState<ModelStatus>('loading');
   const [panel, setPanel] = useState<AppearancePanel>('settings');
-  const { iconsOnly } = useHomeTileButtons();
   const visual = useVehicleVisual(paused, !!view);
   const root = useRef<HTMLDivElement>(null);
   const homeSlot = useRef<HTMLDivElement>(null);
@@ -41,7 +40,7 @@ export function VehicleSurfaces({ view, nightSky }: { view: 'home' | 'appearance
   }, [view]);
 
   return <div className="vehicle-surfaces" data-view={view} data-night-sky={nightSky || undefined}
-    data-icons={iconsOnly || undefined} ref={root} hidden={!view}>
+    ref={root} hidden={!view}>
     <div hidden={!atHome}><Home active={atHome} modelSlot={homeSlot} /></div>
     <div className="appearance-route" hidden={view !== 'appearance'}>
       {view === 'appearance' && <AppearancePage active show={panel} setShow={setPanel} visual={visual} setPaused={setPaused} modelStatus={status} modelSlot={appearanceSlot} focusFace={focusFace} />}

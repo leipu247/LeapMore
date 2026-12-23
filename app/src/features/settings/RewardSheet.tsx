@@ -23,7 +23,7 @@ export function RewardPage() {
     finally { setSaving(false); }
   }
 
-  return <SettingsPage title="" className="reward-sheet">
+  return <SettingsPage title="赞赏作者" className="reward-sheet">
     <div className="reward-heading"><Icon name="heart" size={24} /><div><h1>支持开发者</h1>
       <p>LeapMore 免费提供，赞赏完全自愿。</p></div></div>
     <a className="row" href="https://afdian.com/a/mirato" target="_blank" rel="noreferrer" onClick={open}>

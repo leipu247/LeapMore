@@ -3,7 +3,7 @@ import { cabinMemoryKey, rememberCabin, rememberedCabin } from '../data/cabinMem
 import { recordingScope, recordingJournalScope, noteRecording, type RecordingEvent } from '../data/recordingDiagnostics';
 import { validFrameTime } from '../data/cloud/records';
 import { readRecordingOrCloud, supportsManualTrips, useDemoTripRecording, useIOSTripHistory, useIOSTripRecording } from '../platform/iosTrip';
-import { createContext, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { focusManager, useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
@@ -15,6 +15,14 @@ import { combineCharges, combineTrips } from '../data/combinedRecords';
 import { useChargeFees } from './records/useChargeFees';
 import { allGrants, defaultRecordSource, defaultTariff, sourceUsesHA, sourceUsesPhone, themeAccents, themeModes, useSetting } from '../data/preferences';
 import type { Favorite, Grant, Source, ThemeAccent, ThemeMode } from '../data/preferences';
+import {
+  cockpitThemeToColorScheme,
+  cockpitThemeToMetaColor,
+  normalizeCockpitThemeMode,
+  resolveCockpitTheme,
+  type CockpitThemeMode,
+  type ResolvedCockpitTheme,
+} from '../ui/cockpitTheme';
 import { loadStateIdentity, saveStateIdentity } from '../platform/stateIdentity';
 import type { StateIdentity } from '../data/cloud/stateIdentity';
 import { observeRead, responseShape } from '../data/cloud/stateReadTrace';
@@ -111,12 +119,63 @@ function useModel(widgetControl: boolean, setToast: (notice: Notice) => void) {
     setChosePhoneRecording(false);
   }, [source, storedSource, setSource, setChosePhoneRecording]);
   const [phoneSelection, setPhoneSelection] = useState<{ scope: string } | null>(null);
-  const [savedTheme, setTheme] = useSetting<ThemeMode>('theme', 'system');
+  const [savedTheme, setSavedTheme] = useSetting<ThemeMode>('theme', 'system');
+  const [savedCockpitThemeMode, setSavedCockpitThemeMode] = useSetting<CockpitThemeMode>(
+    'cockpitThemeMode',
+    normalizeCockpitThemeMode(savedTheme),
+  );
   const [savedAccent, setThemeAccent] = useSetting<ThemeAccent>('themeAccent', 'blue');
-  const theme = Object.hasOwn(themeModes, savedTheme) ? savedTheme : 'system';
+  const cockpitThemeMode = normalizeCockpitThemeMode(savedCockpitThemeMode);
+  const theme: ThemeMode = cockpitThemeMode === 'day-warm'
+    ? 'light'
+    : cockpitThemeMode === 'night-obsidian'
+      ? 'dark'
+      : 'system';
   const themeAccent = Object.hasOwn(themeAccents, savedAccent) ? savedAccent : 'blue';
   const preferredTheme = useSystemTheme();
-  const colorScheme = theme === 'system' ? preferredTheme : theme;
+  const [sunTick, setSunTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (cockpitThemeMode !== 'auto-sun') return;
+    setSunTick(Date.now());
+    const timer = setInterval(() => setSunTick(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [cockpitThemeMode]);
+  const cockpitTheme: ResolvedCockpitTheme = useMemo(
+    () => resolveCockpitTheme(cockpitThemeMode, preferredTheme, new Date(sunTick)),
+    [cockpitThemeMode, preferredTheme, sunTick],
+  );
+  const colorScheme = cockpitThemeToColorScheme(cockpitTheme);
+  const setCockpitThemeMode = useCallback(
+    (next: CockpitThemeMode | ((prev: CockpitThemeMode) => CockpitThemeMode)) => {
+      setSavedCockpitThemeMode(prev => {
+        const currentMode = normalizeCockpitThemeMode(prev);
+        const resolvedMode = normalizeCockpitThemeMode(
+          typeof next === 'function' ? next(currentMode) : next,
+        );
+        setSavedTheme(
+          resolvedMode === 'day-warm'
+            ? 'light'
+            : resolvedMode === 'night-obsidian'
+              ? 'dark'
+              : 'system',
+        );
+        return resolvedMode;
+      });
+    },
+    [setSavedCockpitThemeMode, setSavedTheme],
+  );
+  const setTheme = useCallback(
+    (next: ThemeMode | ((prev: ThemeMode) => ThemeMode)) => {
+      setSavedTheme(prev => {
+        const currentLegacy: ThemeMode = Object.hasOwn(themeModes, prev) ? prev : 'system';
+        const candidate = typeof next === 'function' ? next(currentLegacy) : next;
+        const resolvedLegacy: ThemeMode = Object.hasOwn(themeModes, candidate) ? candidate : 'system';
+        setSavedCockpitThemeMode(normalizeCockpitThemeMode(resolvedLegacy));
+        return resolvedLegacy;
+      });
+    },
+    [setSavedCockpitThemeMode, setSavedTheme],
+  );
   const [baseTariff, setTariff] = useSetting('tariff', defaultTariff);
   // A null entry records an explicit skip without fixing a calculated default.
   const [vehicleEnergySettings, setVehicleEnergySettings] = useSetting<Record<string, VehicleEnergySettings | null>>('vehicleEnergy', {});
@@ -136,7 +195,16 @@ function useModel(widgetControl: boolean, setToast: (notice: Notice) => void) {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
+    root.dataset.cockpitTheme = cockpitTheme;
     root.dataset.theme = colorScheme;
+    const metaThemeColor = cockpitThemeToMetaColor(cockpitTheme);
+    let themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta');
+      themeMeta.setAttribute('name', 'theme-color');
+      document.head.appendChild(themeMeta);
+    }
+    themeMeta.setAttribute('content', metaThemeColor);
     if (themeAccent === 'blue') {
       for (const property of ['--accent', '--accent-rgb', '--icon-outline', '--on-accent']) root.style.removeProperty(property);
     } else {
@@ -148,7 +216,7 @@ function useModel(widgetControl: boolean, setToast: (notice: Notice) => void) {
       root.style.setProperty('--on-accent', colorScheme === 'dark' ? '#101820' : '#ffffff');
     }
     root.dataset.accent = themeAccent;
-  }, [colorScheme, themeAccent]);
+  }, [cockpitTheme, colorScheme, themeAccent]);
   useEffect(() => {
     if (mode !== 'cloud' || cloud) { setBooted(true); return; }
     let live = true, delay = 1000;
@@ -750,7 +818,7 @@ function useModel(widgetControl: boolean, setToast: (notice: Notice) => void) {
   }
 
   return {
-    mode, booted, vehicle: cabinVehicle, cabin, cabinReport, vehicles, vehicleId, setVehicleId, name, source, selectRecordSource, usesPhone, usesHA, phoneRecordingAvailable, theme, setTheme, themeAccent, setThemeAccent,
+    mode, booted, vehicle: cabinVehicle, cabin, cabinReport, vehicles, vehicleId, setVehicleId, name, source, selectRecordSource, usesPhone, usesHA, phoneRecordingAvailable, theme, setTheme, cockpitThemeMode, setCockpitThemeMode, cockpitTheme, themeAccent, setThemeAccent,
     profileScope, autoCheckIn, readVehicleReport, localVehicleName, accountMaskedPhone: cloud?.account.maskedPhone,
     colorScheme, systemColorScheme: preferredTheme, tariff, baseTariff, setTariff,
     batteryPacks, energySettings, powertrainInfo, rangeSource: range.source, rangeReadings: ranges,

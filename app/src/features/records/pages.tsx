@@ -28,6 +28,7 @@ import { MotionValue, SummaryReadings } from './MotionValue';
 import { MotionRefresh } from './useChartReveal';
 import { RecordSummary, DayTotals, chargeMinutes } from './RecordSummary';
 import { AmapView, useMapStyle } from '../vehicle/AmapView';
+import { TripReplayMap } from './TripReplayMap';
 import { mapPoint } from '../vehicle/Location';
 import { useAmapAddress, useCachedAddressLookup } from '../vehicle/amapServices';
 import { Timeline, chargeTimeline, tripTimeline } from './Timeline';
@@ -269,7 +270,7 @@ export function RecordsPage({ tab, active, view, changeView, readings }: {
             {tab === 0 ? latestTrip ? <>
               <RecordMeta status={activeTrip ? '正在记录行程' : undefined} tripId={activeTrip && !showTripInRecorder ? latestTrip.id : undefined} row={latestTrip}
                 onExport={canExport && !activeTrip ? () => setExportId(latestTrip.id) : undefined} />
-              <TripDetailContent key={latestTrip.id} trip={latestTrip} active={!!activeTrip} speed={activeTrip ? activeTrip.speedKmh : undefined} />
+              <TripDetailContent key={latestTrip.id} trip={latestTrip} visible={active} active={!!activeTrip} speed={activeTrip ? activeTrip.speedKmh : undefined} />
             </> : m.tripsLoading || m.ha.rangeLoading ? <p className="muted" role="status">正在读取行程…</p> : <EmptyRecords kind="行程" /> :
               latestCharge ? <>
                 <RecordMeta status={currentCharge?.active ? '正在记录充电' : undefined} row={latestCharge} />
@@ -492,11 +493,16 @@ export function TripDetail({ restoringSession = false }: { restoringSession?: bo
     </div></>;
 }
 
-function TripDetailContent({ trip, loading = false, restoringSession = false, active = false, speed, animateRoute = false }: {
-  trip?: Trip; loading?: boolean; restoringSession?: boolean; active?: boolean; speed?: number | null; animateRoute?: boolean;
+function TripDetailContent({ trip, visible = true, loading = false, restoringSession = false, active = false, speed, animateRoute = false }: {
+  trip?: Trip; visible?: boolean; loading?: boolean; restoringSession?: boolean; active?: boolean; speed?: number | null; animateRoute?: boolean;
 }) {
   const m = useModelContext();
-  const [selectedAt, selectSample] = useState<number | null>(null);
+  const [manualSelection, setManualSelection] = useState<{ at: number | null }>({ at: null });
+  const [selectedAt, setSelectedAt] = useState<number | null>(null);
+  function selectSample(at: number | null) {
+    setManualSelection({ at });
+    setSelectedAt(at);
+  }
   const face = useRecordFace();
   const showRoute = m.canSee('location');
   const haId = trip?.id.startsWith('ha-trip-') ? trip.id.slice(8) : '';
@@ -507,9 +513,30 @@ function TripDetailContent({ trip, loading = false, restoringSession = false, ac
   const temperatures = useRecordTemperatures(trip, active);
   const samples = useMemo(() => tripTimeline(trip, showRoute ? track.data : undefined), [trip, showRoute, track.data]);
   const speedSamples = showRoute && track.data?.length ? track.data : trip?.speeds;
-  const route = useMemo(() => showRoute ? samples.flatMap(sample => sample.position && sample.position.coordinate !== 'unknown'
-    ? [{ ...mapPoint(sample.position), speed: sample.value }]
-    : []) : [], [showRoute, samples]);
+  const route = useMemo(() => {
+    if (!showRoute) return [];
+    const temperatureAt = new Map(temperatures.map(row => [row.at, row.value]));
+    let missing = false;
+    return samples.flatMap(sample => {
+      const point = sample.position;
+      if (!point || point.coordinate === 'unknown') {
+        if ('position' in sample) missing = true;
+        return [];
+      }
+      const gapBefore = missing || point.gapBefore;
+      missing = false;
+      return [{
+        ...mapPoint(point),
+        at: sample.at,
+        speed: sample.value,
+        gapBefore,
+        original: point,
+        soc: sample.soc,
+        distanceKm: sample.distanceKm,
+        temperature: temperatureAt.get(sample.at),
+      }];
+    });
+  }, [showRoute, samples, temperatures]);
   const selected = selectedAt === null ? undefined : samples.find(sample => sample.at === selectedAt);
   const selectedPosition = selected?.position;
   const positionDetails = showRoute && selectedAt !== null ? selectedPosition && selectedPosition.coordinate !== 'unknown' ? [
@@ -527,7 +554,7 @@ function TripDetailContent({ trip, loading = false, restoringSession = false, ac
   const routeDetails = displayMap && <div className="trip-legs" aria-busy={routePending}>
     {([['起点', first, 'start', firstAddress], [active ? '最新定位' : '终点', last, 'end', lastAddress]] as const).map(([label, point, pointClass, address]) => {
       const place = address || (m.simulated && point && trip ? demoPlace(trip, pointClass === 'end') : undefined);
-      const coords = point ? point.lat.toFixed(5) + ', ' + point.lon.toFixed(5) : routePending ? '正在读取位置…' : '暂无定位';
+      const coords = point ? point.original.lat.toFixed(5) + ', ' + point.original.lon.toFixed(5) : routePending ? '正在读取位置…' : '暂无定位';
       return <div key={label} className="trip-leg"><i aria-hidden="true" className={'leg-dot ' + pointClass} />
         <div className="trip-leg-body"><span className="sr-only">{label}</span><strong>{place || coords}</strong></div>
         <time>{clock(point?.at)}</time></div>;
@@ -535,7 +562,7 @@ function TripDetailContent({ trip, loading = false, restoringSession = false, ac
   </div>;
   return <div className="record-detail-content">
       {trip?.reconstructed && <Hint>{trip.mileageRemainder ? '本段为 App 后台记录中尚未被 HA 行程覆盖的里程。' : '本段里程来自两次总里程表读数之差。'}起止时间为观测范围，实际驾驶时间未知。</Hint>}
-      {displayMap && (first ? <AmapView lat={active && last ? last.lat : first.lat} lon={active && last ? last.lon : first.lon} height={recordMapHeight} route={route} live={active} illustrated={m.simulated}
+      {displayMap && (first ? <TripReplayMap visible={visible} manualSelection={manualSelection} onSample={setSelectedAt} lat={active && last ? last.lat : first.lat} lon={active && last ? last.lon : first.lon} height={recordMapHeight} route={route} live={active} illustrated={m.simulated}
         animateRoute={animateRoute && !active} selectedAt={selectedAt} onRouteSelect={at => {
           selectSample(at);
           if (at !== null && showSamples) face.showChart();

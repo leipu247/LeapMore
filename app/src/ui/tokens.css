@@ -1,0 +1,301 @@
+/* ==========================================================================
+   LeapMore — Dual-Theme Automotive Cockpit Design Tokens
+   Harmonized with LeapMore's Serene Horizon Sky & Crisp Ice-Blue Glass
+   - Day:   Snow-Mountain Daylight (html[data-cockpit-theme="day-warm"])
+   - Night: Aurora Obsidian Night  (html[data-cockpit-theme="night-obsidian"])
+   ========================================================================== */
+
+:root {
+  /* Geometry & Radii */
+  --cp-radius-card: 22px;
+  --cp-radius-sheet: 28px;
+  --cp-radius-control: 16px;
+  --cp-radius-sm: 12px;
+  --cp-radius-pill: 999px;
+
+  /* Damped Spring Physics & Motion */
+  --cp-ease-spring: cubic-bezier(0.23, 1, 0.32, 1);
+  --cp-ease-press: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --cp-duration-fast: 160ms;
+  --cp-duration-normal: 260ms;
+  --cp-duration-slow: 320ms;
+
+  /* Blur & Typography */
+  --cp-blur-glass: blur(20px) saturate(165%);
+  --cp-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --cp-font-numeric: "SF Pro Display", "HarmonyOS Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   Day Mode · 雪山日景 (Crisp Serene Horizon Daylight & Ice-Blue Glass)
+   Matches docs/screenshots/vehicle.png pure white canvas & #d8e6f4 sky blend.
+   -------------------------------------------------------------------------- */
+:root[data-cockpit-theme="day-warm"],
+html[data-cockpit-theme="day-warm"] {
+  color-scheme: only light;
+
+  /* Semantic Cockpit Tokens (--cp-*) */
+  --cp-bg-canvas: #ffffff;
+  --cp-bg-subtle: #edf2f6;
+  --cp-bg-stage: linear-gradient(180deg, #d8e6f4 0%, #ccd8e8 42%, #e1e6ec 72%, #f4f7fa 100%);
+  --cp-bg-stage-glow: radial-gradient(56% 38% at 50% 44%, rgba(255, 255, 255, 0.72), rgba(216, 230, 244, 0) 74%);
+  --cp-bg-surface: rgba(255, 255, 255, 0.90);
+  --cp-bg-surface-solid: #ffffff;
+  --cp-bg-elevated: #ffffff;
+  --cp-bg-control: #f3f6f9;
+  --cp-bg-pill: rgba(255, 255, 255, 0.86);
+  --cp-bg-scrim: rgba(15, 28, 42, 0.32);
+
+  --cp-border-subtle: rgba(25, 38, 50, 0.08);
+  --cp-border-strong: rgba(25, 38, 50, 0.15);
+  --cp-border-highlight: rgba(255, 255, 255, 0.85);
+
+  --cp-text-primary: #192632;
+  --cp-text-secondary: #5e6e7f;
+  --cp-text-tertiary: #8494a5;
+  --cp-text-inverse: #ffffff;
+
+  --cp-accent-brand: #286bb5;
+  --cp-accent-brand-rgb: 40, 107, 181;
+  --cp-accent-brand-fg: #ffffff;
+  --cp-accent-brand-soft: rgba(40, 107, 181, 0.10);
+
+  --cp-accent-emerald: #228360;
+  --cp-accent-emerald-rgb: 34, 131, 96;
+  --cp-accent-emerald-soft: rgba(34, 131, 96, 0.12);
+
+  --cp-accent-amber: #d97706;
+  --cp-accent-amber-rgb: 217, 119, 6;
+  --cp-accent-amber-soft: rgba(217, 119, 6, 0.12);
+
+  --cp-accent-climate-cool: #0284c7;
+  --cp-accent-climate-cool-rgb: 2, 132, 199;
+  --cp-accent-climate-cool-glow: rgba(2, 132, 199, 0.14);
+
+  --cp-accent-climate-warm: #ea580c;
+  --cp-accent-climate-warm-rgb: 234, 88, 12;
+  --cp-accent-climate-warm-glow: rgba(234, 88, 12, 0.14);
+
+  --cp-accent-warning: #ffa600;
+  --cp-accent-danger: #db4437;
+
+  --cp-shadow-card:
+    0 1px 3px #253d5710,
+    0 7px 18px -3px #253d5722,
+    inset 0 1px 0 #ffffffb3;
+  --cp-shadow-sm:
+    0 1px 3px #253d570d,
+    0 3px 10px -2px #253d5717;
+  --cp-shadow-float:
+    0 10px 28px rgba(25, 45, 65, 0.14);
+  --cp-shadow-sheet:
+    0 -10px 38px rgba(15, 30, 45, 0.14);
+
+  /* Global LeapMore Root Variable Bridge */
+  --bg: #ffffff;
+  --bg-soft: #edf2f6;
+  --card: #ffffff;
+  --card-2: #f3f6f9;
+  --text: #192632;
+  --text2: #5e6e7f;
+  --muted: #5e6e7f;
+  --line: #e8edf1;
+  --line-strong: rgba(20, 35, 50, 0.14);
+  --icon-outline: #344353;
+  --accent: #286bb5;
+  --accent-rgb: 40, 107, 181;
+  --on-accent: #ffffff;
+  --nav-active: #096bd7;
+  --success: #228360;
+  --warning: #ffa600;
+  --error: #db4437;
+  --pending: #d99117;
+  --shadow-card: var(--cp-shadow-card);
+  --shadow-small: var(--cp-shadow-sm);
+  --shadow-float: var(--cp-shadow-float);
+  --shadow-dialog: 0 16px 48px rgba(15, 30, 45, 0.22);
+  --r: 18px;
+  --r-sm: 14px;
+  --r-xs: 10px;
+  --ease-out: var(--cp-ease-spring);
+  --sky-1: #d8e6f4;
+  --sky-2: #ccd8e8;
+  --sky-3: #e1e6ec;
+  --sky-4: #eef2f6;
+  --stage: #f7f8f9;
+  --stage-line: rgba(0, 0, 0, 0.08);
+  --stage-text: #333b42;
+  --nav-glass: rgba(248, 250, 253, 0.94);
+  --nav-rim: rgba(255, 255, 255, 0.90);
+}
+
+/* --------------------------------------------------------------------------
+   Night Mode · 极光夜景 (Deep Midnight Horizon & Luminous Metallic Glass)
+   -------------------------------------------------------------------------- */
+:root[data-cockpit-theme="night-obsidian"],
+html[data-cockpit-theme="night-obsidian"] {
+  color-scheme: dark;
+
+  /* Semantic Cockpit Tokens (--cp-*) */
+  --cp-bg-canvas: #13191f;
+  --cp-bg-subtle: #1a222b;
+  --cp-bg-stage: linear-gradient(180deg, #0d1728 0%, #132238 48%, #13191f 100%);
+  --cp-bg-stage-glow: radial-gradient(56% 38% at 50% 44%, rgba(118, 211, 167, 0.10), rgba(13, 23, 40, 0) 74%);
+  --cp-bg-surface: rgba(32, 40, 49, 0.88);
+  --cp-bg-surface-solid: #202831;
+  --cp-bg-elevated: #232d38;
+  --cp-bg-control: #2c3743;
+  --cp-bg-pill: rgba(35, 45, 56, 0.86);
+  --cp-bg-scrim: rgba(4, 8, 14, 0.62);
+
+  --cp-border-subtle: rgba(255, 255, 255, 0.08);
+  --cp-border-strong: rgba(255, 255, 255, 0.16);
+  --cp-border-highlight: rgba(255, 255, 255, 0.12);
+
+  --cp-text-primary: #edf3f8;
+  --cp-text-secondary: #aebdca;
+  --cp-text-tertiary: #798a99;
+  --cp-text-inverse: #101820;
+
+  --cp-accent-brand: #8ac0fa;
+  --cp-accent-brand-rgb: 138, 192, 250;
+  --cp-accent-brand-fg: #101820;
+  --cp-accent-brand-soft: rgba(138, 192, 250, 0.15);
+
+  --cp-accent-emerald: #76d3a7;
+  --cp-accent-emerald-rgb: 118, 211, 167;
+  --cp-accent-emerald-soft: rgba(118, 211, 167, 0.16);
+
+  --cp-accent-amber: #f59e0b;
+  --cp-accent-amber-rgb: 245, 158, 11;
+  --cp-accent-amber-soft: rgba(245, 158, 11, 0.16);
+
+  --cp-accent-climate-cool: #38bdf8;
+  --cp-accent-climate-cool-rgb: 56, 189, 248;
+  --cp-accent-climate-cool-glow: rgba(56, 189, 248, 0.20);
+
+  --cp-accent-climate-warm: #fb923c;
+  --cp-accent-climate-warm-rgb: 251, 146, 60;
+  --cp-accent-climate-warm-glow: rgba(251, 146, 60, 0.20);
+
+  --cp-accent-warning: #ffa600;
+  --cp-accent-danger: #f87171;
+
+  --cp-shadow-card:
+    0 1px 3px #03080e66,
+    0 7px 18px -3px #03080e75,
+    inset 0 1px 0 #bcd8f01a;
+  --cp-shadow-sm:
+    0 1px 3px #03080e40,
+    0 4px 10px -2px #03080e52;
+  --cp-shadow-float:
+    0 10px 28px rgba(0, 0, 0, 0.55);
+  --cp-shadow-sheet:
+    0 -14px 46px rgba(0, 0, 0, 0.72);
+
+  /* Global LeapMore Root Variable Bridge */
+  --night-floor: #13191f;
+  --bg: var(--night-floor);
+  --bg-soft: #1a222b;
+  --card: #202831;
+  --card-2: #2c3743;
+  --text: #edf3f8;
+  --text2: #aebdca;
+  --muted: #aebdca;
+  --line: #35414d;
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --icon-outline: #d4dfe9;
+  --accent: #8ac0fa;
+  --accent-rgb: 138, 192, 250;
+  --on-accent: #101820;
+  --nav-active: #8ac0fa;
+  --success: #76d3a7;
+  --warning: #ffa600;
+  --error: #db4437;
+  --pending: #d99117;
+  --shadow-card: var(--cp-shadow-card);
+  --shadow-small: var(--cp-shadow-sm);
+  --shadow-float: var(--cp-shadow-float);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --r: 18px;
+  --r-sm: 14px;
+  --r-xs: 10px;
+  --ease-out: var(--cp-ease-spring);
+  --sky-1: #0d1728;
+  --sky-2: #132238;
+  --sky-3: #16202b;
+  --sky-4: #13191f;
+  --stage: #0b0c0e;
+  --stage-line: rgba(255, 255, 255, 0.1);
+  --stage-text: #cfd5da;
+  --nav-glass: rgba(31, 37, 45, 0.94);
+  --nav-rim: rgba(255, 255, 255, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   Telemetry Numeric Discipline & Reusable Cockpit Surface Utilities
+   -------------------------------------------------------------------------- */
+.cp-num,
+[data-cp-num],
+.num,
+.energy-val,
+.stat .v,
+.ds b,
+.tm b,
+.cost-big,
+.climate-target,
+.climate-inside,
+.record-reading,
+.cache-bytes {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.cp-surface {
+  background: var(--cp-bg-surface);
+  border: 1px solid var(--cp-border-subtle);
+  border-radius: var(--cp-radius-card);
+  box-shadow: var(--cp-shadow-card);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+
+.cp-elevated {
+  background: var(--cp-bg-elevated);
+  border: 1px solid var(--cp-border-subtle);
+  border-radius: var(--cp-radius-card);
+  box-shadow: var(--cp-shadow-float);
+}
+
+.cp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-bg-pill);
+  border: 1px solid var(--cp-border-subtle);
+  color: var(--cp-text-primary);
+}
+
+.cp-pressable {
+  transition:
+    transform var(--cp-duration-fast) var(--cp-ease-spring),
+    background-color var(--cp-duration-fast) var(--cp-ease-spring),
+    border-color var(--cp-duration-fast) var(--cp-ease-spring),
+    box-shadow var(--cp-duration-fast) var(--cp-ease-spring),
+    opacity var(--cp-duration-fast) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cp-pressable:not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .cp-surface {
+    background: var(--cp-bg-surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -4,9 +4,9 @@ import { nativeSettings } from './settings';
 
 // Match the visible edge, including when the 3D background has its own theme.
 function statusBackground(path: string, scene: string, dark: boolean, surface: string) {
-  if (path === '/home') return dark ? '#0d1728' : '#d8e6f4';
-  if ((path === '/login' || path === '/welcome') && window.innerHeight > 640) return dark ? '#1b2a3b' : '#ccdaea';
-  if (path === '/climate') return dark ? '#2c3743' : '#f3f6f9';
+  if (path === '/home') return dark ? '#0b1c33' : '#c2e0f8';
+  if ((path === '/login' || path === '/welcome') && window.innerHeight > 640) return dark ? '#0d1b30' : '#adcee9';
+  if (path === '/climate') return dark ? '#101e30' : '#dceaf3';
   if (path !== '/appearance') return surface;
   if (dark) return '#101a2b';
   if (scene === '2d') return '#e8eff5';
@@ -18,15 +18,15 @@ function statusBackground(path: string, scene: string, dark: boolean, surface: s
 function underBackdrop(hex: string, sheets: number) {
   if (!sheets) return hex;
   const transmission = .7 ** sheets;
-  return '#' + [10, 20, 28].map((channel, i) => {
+  return '#' + [9, 31, 55].map((channel, i) => {
     const background = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
     return Math.round(channel + (background - channel) * transmission).toString(16).padStart(2, '0');
   }).join('');
 }
 
 export function useSystemBars(platform: string, path: string, scene: string, dark: boolean, nightSky: boolean) {
-  const bottom = dark ? '#13191f' : '#ffffff';
-  const darkStatus = path === '/home' || path === '/appearance' ? nightSky : dark;
+  const bottom = dark ? '#101e30' : '#dceaf3';
+  const darkStatus = path === '/appearance' ? nightSky : dark;
   const top = statusBackground(path, scene, darkStatus, bottom);
   useLayoutEffect(() => {
     document.documentElement.dataset.platform = platform;

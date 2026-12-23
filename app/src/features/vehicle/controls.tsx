@@ -10,6 +10,7 @@ import { Capacitor } from '@capacitor/core';
 import { App as NativeApp } from '@capacitor/app';
 import { widgetBridge } from '../../platform/widgets';
 import { Sheet } from '../../ui/components';
+import { GlassRim } from '../../ui/WebGlassRefraction';
 import { Icon } from '../../ui/Icon';
 import type { IconName } from '../../ui/Icon';
 import { presetSeats, type PreparationPreset } from '../../data/cloud/preparation';
@@ -515,6 +516,7 @@ export function VehicleShortcuts({ compact = false, visible = true }: { compact?
   const state = (open: boolean | null) => open === null ? '状态未知' : open ? '已打开' : '已关闭';
   return <>
     <div className={compact ? 'control-shortcuts' : 'hero-actions'}>
+      {!compact && <GlassRim />}
       {cabin.action(110) && <QuickButton icon={c.locked === false ? 'doorLock' : 'doorUnlock'} label={compact ? '车门' : c.locked === false ? '上锁' : '解锁'} title={c.lockTitle}
         detail={compact ? c.locked === null ? '状态未知' : c.locked ? '已上锁' : '未上锁' : undefined}
         status={c.locked === null ? '车门锁状态未知' : c.locked ? '车门已锁' : '车门未锁'} active={c.locked === false} onClick={c.lock} disabled={!!c.reason('lock')} />}

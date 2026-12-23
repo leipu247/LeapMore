@@ -136,6 +136,7 @@ export function HomeClimate({ active }: { active: boolean }) {
       onPointerCancel={cancel} onLostPointerCapture={cancel}
       onClick={e => { if (!suppress.current || e.detail === 0) c.toggleClimate(); suppress.current = false; }}>
       <span className="fan-face"><span className="fan-reflection" aria-hidden="true" /><Icon name="climateFan" size={23} /></span>
+      <small className="fan-caption" aria-hidden="true">{c.climateOn ? '已开启' : '开空调'}</small>
     </button>}
     <div className="preset-actions tile-actions">
       {writable && c.availablePresets.length > 0 && <button className="round-btn" disabled={blocked} onClick={e => setPreset(e.currentTarget)}

@@ -30,19 +30,8 @@
   border-radius: 15px; color: var(--error); background: var(--card-2);
 }
 .mine-page .settings-footer { margin-block: 16px 4px; font-size: 12px; }
-.settings-back {
-  display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 9;
-  padding: max(10px, calc(var(--safe-top) + 4px)) calc(var(--page-side) - 6px) 0; background: var(--bg);
-}
-.settings-back > a {
-  display: inline-flex; align-items: center; min-width: 68px; min-height: var(--tap-size);
-  font-size: 14px; color: var(--text2); gap: 2px; border-radius: 12px;
-}
-.settings-back > a:active { opacity: .6; }
-.settings-title {
-  margin: 15px var(--page-side) 24px; color: var(--text); font-size: clamp(23px,6.75vw,28px);
-  font-weight: 630; letter-spacing: -.8px; line-height: 1.35;
-}
+.page.settings-detail, .page.diagnostics-page { padding-top: 12px; }
+.settings-title { margin: 0; }
 .settings-detail { font-size: 15px; }
 .settings-detail p { color: var(--text2); font-size: 13px; line-height: 1.65; margin: 8px 0 16px; }
 .settings-detail .field { background: var(--card-2); box-shadow: none; margin-block: 7px; height: 49px; }

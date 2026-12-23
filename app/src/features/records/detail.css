@@ -141,3 +141,51 @@ html[data-theme=dark] .amap-tiles .demo-roads { --map-land: #e8edf1; --map-park:
   .record-face:not([hidden]) { animation: face-appear 220ms var(--ease-out); }
   @keyframes face-appear { from { opacity: .55; transform: translateY(5px) scale(.985); } }
 }
+
+.trip-replay {
+  min-height: 60px; display: flex; align-items: center; gap: clamp(8px, 3vw, 15px); padding: 6px 10px;
+  color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: inset 0 1px 0 #ffffff45, 0 5px 15px #1224420a;
+  -webkit-backdrop-filter: blur(18px) saturate(155%); backdrop-filter: blur(18px) saturate(155%);
+  font: 550 12px/1.3 var(--numeric); font-variant-numeric: tabular-nums;
+}
+.trip-replay button {
+  display: flex; justify-content: center; align-items: center; gap: 3px; height: 40px; border-radius: 15px;
+  font-size: 13px; font-weight: 600; padding-inline: 10px; flex-shrink: 0; border: 0;
+}
+.replay-toggle {
+  color: var(--on-accent);
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+}
+.replay-progress { min-width: 0; flex: 1; padding-top: 3px; }
+.replay-progress div { display: flex; justify-content: space-between; white-space: nowrap; }
+.replay-progress span { color: var(--text2); font-size: 11px; }
+.replay-progress input[type=range] { display: block; width: 100%; min-width: 0; padding: 0; margin: 0; height: 26px; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+.replay-rate {
+  background: var(--glass-sheen, none), var(--cp-bg-control, var(--card-2));
+  box-shadow: var(--cp-shadow-sm, none);
+  color: var(--text);
+  min-width: 52px;
+}
+.trip-replay.pending { visibility: hidden; }
+.trip-replay .replay-toggle {
+  width: 42px; height: 42px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+}
+.trip-replay .replay-toggle svg { stroke-width: 2.2; }
+.amap-view[data-tracking] .amap-route-cursor { fill: #007aff; filter: drop-shadow(0 2px 4px #052d5c60); }
+.amap-trip .replay-readings {
+  position: absolute; z-index: 2; top: 7px; left: 7px; pointer-events: none;
+  max-width: calc(100% - 62px); min-width: 154px; padding: 5px 10px 6px;
+  border: 1px solid var(--glass-edge, var(--line)); border-radius: 14px;
+  color: var(--text); background: var(--glass-sheen, none), var(--glass-raised, var(--card));
+  box-shadow: var(--cp-shadow-sm, var(--shadow-small));
+  -webkit-backdrop-filter: var(--cp-blur-glass, blur(16px)); backdrop-filter: var(--cp-blur-glass, blur(16px));
+  font: 550 12px/17px var(--numeric); font-variant-numeric: tabular-nums;
+}
+.replay-readings > div { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.replay-readings strong { font-size: 13px; color: var(--cp-accent-brand, var(--accent)); }
+.replay-readings > div + div { margin-top: 2px; font-size: 11px; line-height: 15px; flex-wrap: wrap; row-gap: 0; }
+.replay-readings > div > span { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.replay-readings svg { color: var(--text2); flex: none; }
+.amap-trip[data-tracking] + .trip-replay .replay-progress { padding-top: 0; }

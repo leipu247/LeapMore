@@ -62,6 +62,7 @@ const icons = {
     seatComfort: '<path d="m5 5 2 8.5a3 3 0 0 0 3 2.3h7a2 2 0 0 1 0 4h-6m.5-15c-2 2 2 3 0 5m4-5c-2 2 2 3 0 5"/>',
     carHorn: '<path d="M3.5 11h4L15 7v10l-7.5-4h-4v-2Zm14.2-1.4a3.5 3.5 0 0 1 0 4.8m2.1-6.8a6.5 6.5 0 0 1 0 8.8"/>',
     tirePressure: '<path d="M6.2 5.2a9 9 0 0 0-2.7 6.4v5.1A2.3 2.3 0 0 0 5.8 19h12.4a2.3 2.3 0 0 0 2.3-2.3v-5.1a9 9 0 0 0-2.7-6.4M12 8v4.5m0 3v.2"/>',
+    tireWheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.7"/><path d="M12 6.4v3.9M13.6 11.5l3.7-1.2M13 13.4l2.3 3.1M11 13.4l-2.3 3.1M10.4 11.5 6.7 10.3"/>',
     fan: fanBlades,
     window: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M12 5v14M4 12h16"/>',
     blinds: '<path d="M4 4h16M4 8h16M4 12h16M4 16h16M6 20h12"/><path d="M8 4v16M16 4v16"/>',

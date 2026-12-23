@@ -5,14 +5,14 @@ const gutter = 12;
 const shellScale = 20;
 const lensScale = 34;
 
-function displacementMap(width: number, height: number, bevel: number, strength: number, magnification: number, edgePower = .36) {
+function displacementMap(width: number, height: number, bevel: number, strength: number, magnification: number, edgePower = .36, corner = Infinity) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width / 2);
   canvas.height = Math.ceil(height / 2);
   const context = canvas.getContext('2d');
   if (!context) return;
   const image = context.createImageData(canvas.width, canvas.height);
-  const radius = Math.min(width, height) / 2;
+  const radius = Math.min(width / 2, height / 2, corner);
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
       const px = (x + .5) * width / canvas.width - width / 2;
@@ -281,3 +281,42 @@ export function WebGlassRefraction({ bar, dark }: { bar: RefObject<HTMLDivElemen
     <span className="glass-refraction" aria-hidden="true" style={{ inset: -gutter, backdropFilter: `url("#${filterId}")` }} />
   </>;
 }
+
+export const GlassRim = memo(function GlassRim() {
+  const id = 'rim-' + useId().replace(/[^a-z0-9-]/gi, '');
+  const image = useRef<SVGFEImageElement>(null);
+  useEffect(() => {
+    const source = image.current;
+    const svg = source?.ownerSVGElement;
+    const host = svg?.parentElement;
+    if (!source || !svg || !host || !window.ResizeObserver || !window.SVGFEDisplacementMapElement ||
+        !CSS.supports('backdrop-filter', 'url("#glass")') || !/(Chrome|Chromium)\//.test(navigator.userAgent)) return;
+    const clear = () => host.style.removeProperty('--rim-filter');
+    const measure = () => {
+      const { offsetWidth: w, offsetHeight: h } = host;
+      if (!w || !h) return;
+      const radius = parseFloat(getComputedStyle(host).borderTopLeftRadius);
+      const map = displacementMap(w, h, 12, shellScale, .02, .43, radius);
+      if (!map) return clear();
+      svg.setAttribute('width', String(w));
+      svg.setAttribute('height', String(h));
+      source.setAttribute('href', map);
+      host.style.setProperty('--rim-filter', `url("#${id}")`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    source.addEventListener('error', clear);
+    return () => {
+      observer.disconnect();
+      source.removeEventListener('error', clear);
+      clear();
+    };
+  }, [id]);
+  return <svg className="glass-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs><filter id={id} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feGaussianBlur stdDeviation="5" result="frost" />
+      <feImage ref={image} width="100%" height="100%" preserveAspectRatio="none" result="rim" />
+      <feDisplacementMap in="frost" in2="rim" scale={shellScale} xChannelSelector="R" yChannelSelector="G" />
+    </filter></defs>
+  </svg>;
+});

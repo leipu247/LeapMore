@@ -1,0 +1,670 @@
+/* One optical material for the shell, floating controls and sheets.
+   Keep --card opaque for maps, chart cutouts and swipe masks. */
+:root[data-cockpit-theme] {
+  --cp-font-numeric: "Avenir Next", "Helvetica Neue", "HarmonyOS Sans", sans-serif;
+  --numeric: var(--cp-font-numeric);
+  --cp-bg-canvas: #dceaf3;
+  --cp-bg-surface-solid: #f3f9fc;
+  --cp-bg-subtle: #d3e2ec;
+  --cp-bg-control: #b3cddd52;
+  --cp-bg-stage: linear-gradient(155deg,#b9d8ec,#f1f7fa 68%,#cedce6);
+  --cp-text-primary: #102b3b;
+  --cp-text-secondary: #405c70;
+  --cp-text-tertiary: #536e81;
+  --cp-text-inverse: #f8fcff;
+  --cp-border-subtle: #30576b1a;
+  --cp-border-strong: #254e6747;
+  --cp-accent-brand: #086465;
+  --cp-accent-brand-fg: #f5fffd;
+  --cp-accent-brand-rgb: 8,100,101;
+  --cp-accent-brand-soft: #007a761a;
+  --cp-accent-emerald: #00745b;
+  --cp-accent-emerald-rgb: 0,116,91;
+  --cp-accent-emerald-soft: #008b701c;
+  --cp-accent-climate-cool: #096ca4;
+  --cp-accent-climate-warm: #b44614;
+  --glass-face: #f6fcff55;
+  --glass-raised: #f4fbffcc;
+  --glass-rim: #ffffffcb;
+  --glass-light: #ffffff96;
+  --glass-edge: #799bb55e;
+  --glass-shade: #2e567029;
+  --glass-sheen: linear-gradient(145deg,#ffffff66,#ffffff12 45%,#c6e2f21c 75%,#ffffff45);
+  --sky: radial-gradient(ellipse 95% 46% at 0 38%, #fff2ddbd, transparent 85%),
+    radial-gradient(ellipse 90% 45% at 105% 55%, #8bc6d8a1, transparent 88%),
+    linear-gradient(157deg,#adcee9,#e1eff7 37%,#c7dde9 73%,#edf2f6);
+  --scenery: url('/viewer/hd-winter.webp');
+  --haze: linear-gradient(#c2e0f8 0%, #d9edfbcb 28%, #ecf6ff44 54%, #deecf9bb 64%, #c8daea 70%, #e1edf6 86%, #dbeaf5);
+  --ground: #dbeaf5;
+  --cp-bg-surface: var(--glass-face);
+  --cp-bg-elevated: var(--glass-raised);
+  --cp-bg-pill: var(--glass-face);
+  --cp-blur-glass: saturate(155%) blur(18px);
+  --cp-radius-card: 25px;
+  --cp-radius-sheet: 32px;
+  --cp-radius-control: 18px;
+  --cp-shadow-sm: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px var(--glass-edge),
+    inset 1px 0 1px var(--glass-light), 0 3px 9px -4px var(--glass-shade);
+  --cp-shadow-card: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px var(--glass-edge),
+    inset 1px 0 1px var(--glass-light), inset -1px 0 1px var(--glass-light),
+    inset 0 0 11px -4px var(--glass-light), 0 8px 24px -9px var(--glass-shade);
+  --cp-shadow-float: var(--cp-shadow-card), 0 5px 16px -6px var(--glass-shade);
+  --accent: var(--cp-accent-brand);
+  --accent-rgb: var(--cp-accent-brand-rgb);
+  --on-accent: var(--cp-accent-brand-fg);
+  --icon-outline: var(--cp-text-primary);
+  --nav-active: var(--accent);
+}
+:root[data-cockpit-theme="night-obsidian"] {
+  --cp-bg-canvas: #101e30;
+  --cp-bg-surface-solid: #203449;
+  --cp-bg-subtle: #1b2a3c;
+  --cp-bg-control: #a2c8ef21;
+  --cp-bg-stage: linear-gradient(155deg,#182a41,#355669 68%,#192941);
+  --cp-text-primary: #f0f8ff;
+  --cp-text-secondary: #c1d4e4;
+  --cp-text-tertiary: #a7c1d6;
+  --cp-text-inverse: #09202a;
+  --cp-border-subtle: #c0def524;
+  --cp-border-strong: #cadff34a;
+  --cp-accent-brand: #8ef0da;
+  --cp-accent-brand-fg: #083438;
+  --cp-accent-brand-rgb: 142,240,218;
+  --cp-accent-brand-soft: #87f4db1f;
+  --cp-accent-emerald: #71e6bd;
+  --cp-accent-emerald-rgb: 113,230,189;
+  --cp-accent-emerald-soft: #65e9c420;
+  --cp-accent-climate-cool: #8cd8fd;
+  --cp-accent-climate-warm: #ffae77;
+  --glass-face: #213b533d;
+  --glass-raised: #192f46dd;
+  --glass-rim: #e0f6ff70;
+  --glass-light: #ceeaff36;
+  --glass-edge: #a5cee52b;
+  --glass-shade: #020c1c69;
+  --glass-sheen: linear-gradient(145deg,#d8f2ff26,#c2e2ff09 43%,#8abdd907 70%,#b3dcfc1f);
+  --sky: radial-gradient(ellipse 86% 55% at 103% 28%,#286469c7,transparent 82%),
+    radial-gradient(ellipse 88% 52% at 0 75%,#30466ea1,transparent 81%),
+    linear-gradient(163deg,#0d1b30,#233f58 50%,#0d1b2d);
+  --scenery: url('/viewer/hd-aurora.webp');
+  --haze: linear-gradient(#0b1c33 0%, #0c213ae6 24%, #1035524a 53%, #213e57a6 62%, #426482 70%, #2f506d 84%, #223c54);
+  --ground: #223c54;
+}
+html:not(.widget-control-window) body,
+html:not(.widget-control-window) .app-screen { background: var(--sky); }
+.app-screen.with-nav::after { background: linear-gradient(transparent, var(--bg)); opacity: .6; }
+:root[data-cockpit-theme] .app-screen.with-nav.home-screen::after {
+  height: calc(64px + var(--nav-bottom));
+  background: linear-gradient(transparent, var(--cp-bg-canvas) 86%);
+  opacity: .3;
+}
+.app-screen .tabbar.nav-glass {
+  --nav-rim: var(--glass-light);
+  --nav-muted: var(--text2);
+  --nav-lens: var(--glass-sheen), var(--glass-face);
+  --nav-glass: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-float);
+}
+.tabbar .tab[data-highlighted="true"] { color: var(--accent); }
+.app-screen .appbar, .app-screen .appbar.records-appbar {
+  background: linear-gradient(var(--glass-face),transparent);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+.app-screen .appbar .title { letter-spacing: -.025em; }
+
+/* Unified secondary-page AppBar style matching /records-source (leaving primary tabbar headers untouched) */
+.app-screen .appbar:is(.charge-bar, .location-bar, .record-detail-header, .climate-bar) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+  padding: max(20px, calc(var(--safe-top) + 4px)) 12px 6px;
+  background: linear-gradient(var(--glass-face), transparent);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+.app-screen .appbar:is(.charge-bar, .location-bar, .record-detail-header, .climate-bar) > .grow {
+  text-align: start;
+}
+.app-screen .charge-bar .title {
+  font-size: 18px;
+  font-weight: 650;
+}
+.app-screen :is(.record-detail-title, .record-detail-date .record-date) {
+  justify-content: flex-start;
+}
+.app-screen[data-route="climate"] {
+  background: var(--sky);
+}
+.app-screen .climate-bar > .iconbtn {
+  width: var(--tap-size);
+  height: var(--tap-size);
+}
+.app-screen .climate-bar .climate-schedule {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 560;
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-sm);
+}
+
+.app-screen .appbar > .iconbtn, .app-screen .appbar .appbar-action:not(.icon-action, .stats-actions .appbar-action),
+.app-screen .login .field, .app-screen .login-alternatives .login-alt-card {
+  border: 0;
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-sm);
+}
+.app-screen .appbar > .iconbtn { border-radius: 50%; }
+.app-screen .appbar.records-appbar {
+  padding: var(--page-top) 14px 6px var(--page-side);
+  background: transparent;
+}
+.app-screen .record-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+.app-screen .record-tabs .record-tab-divider { display: none; }
+.app-screen .records-appbar .record-tabs button {
+  min-height: 36px;
+  height: 36px;
+  min-width: 64px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 560;
+  color: var(--cp-text-secondary);
+}
+.app-screen .record-tabs button[aria-selected=true] {
+  background: var(--glass-sheen), var(--glass-raised);
+  color: var(--accent);
+  font-weight: 650;
+  box-shadow: var(--cp-shadow-sm);
+}
+
+/* Unified Liquid Glass Segmented Controls (.seg & compact ::before variants) */
+:is(.app-screen, .app-dialog) .seg:not(.energy-grid .seg, .expense-card .seg) {
+  padding: 3px;
+  gap: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) .seg:not(.energy-grid .seg, .expense-card .seg) button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cp-text-secondary);
+  font-weight: 550;
+}
+:is(.app-screen, .app-dialog) :is(.seg[aria-label="解闭锁方式"], .handset-seat-picker .seg) {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 18px;
+}
+:is(.app-screen, .app-dialog) :is(.seg[aria-label="解闭锁方式"], .handset-seat-picker .seg) button {
+  border-radius: 14px;
+}
+:is(.app-screen, .app-dialog) .seg:not(.energy-grid .seg, .expense-card .seg) :is(button.on, button[aria-pressed="true"], button[aria-selected="true"]) {
+  background: var(--glass-sheen), var(--glass-raised);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.energy-grid .seg, .expense-card .seg, .sample-switch) {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.app-screen, .app-dialog) :is(.energy-grid .seg, .expense-card .seg, .sample-switch)::before {
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.energy-grid .seg, .expense-card .seg, .sample-switch) button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cp-text-secondary);
+  font-weight: 550;
+}
+:is(.app-screen, .app-dialog) :is(.energy-grid .seg, .expense-card .seg, .sample-switch) :is(button.on, button[aria-pressed="true"]),
+.energy-grid .seg button.on, .expense-card .seg button.on {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+:is(.app-screen, .app-dialog) :is(.energy-grid .seg, .expense-card .seg, .sample-switch) :is(button.on, button[aria-pressed="true"])::before {
+  border-radius: 999px;
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-sm);
+}
+
+:root[data-cockpit-theme] .app-screen :is(.sec,.card,.list-card,.record-face,.trip-replay,.logout-action):not(.map-card,.map-bg,.record-delete,.control-subpanel .sec) {
+  border: 0;
+  border-radius: var(--cp-radius-card);
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-card);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+:root[data-cockpit-theme] .app-screen .subaccount-page .sec { padding: 14px 16px 8px; }
+:root[data-cockpit-theme] .app-screen .location-favorites .row .ic,
+:root[data-cockpit-theme] .app-dialog .place-symbol {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--accent);
+}
+:root[data-cockpit-theme] .app-screen .location-favorites .favorite-add,
+:root[data-cockpit-theme] .app-dialog .favorite-icons button {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .app-dialog .favorite-icons button[aria-pressed="true"] {
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--cp-shadow-card);
+}
+:root[data-cockpit-theme] .app-screen .location-favorites .secH .iconbtn.more:not([aria-pressed="true"]) {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .app-screen .location-favorites .secH .iconbtn.more[aria-pressed="true"] {
+  background: var(--glass-sheen), var(--cp-accent-brand-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .24), var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .app-screen .loc-actions .btn {
+  border-radius: 16px;
+  padding: 6px 8px;
+}
+:root[data-cockpit-theme] .app-screen .loc-actions .btn.ink-button {
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--cp-shadow-card);
+}
+:root[data-cockpit-theme] .app-screen :is(.sec,.card) :is(.card,.sec,.list-card) {
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-cockpit-theme] .app-screen :is(.mine-page,.settings-detail) > :is(.sec,.list-card) {
+  padding: 14px 16px 8px;
+  margin-bottom: 14px;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page > .list-card {
+  padding: 4px 16px;
+  margin-bottom: 14px;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-status {
+  padding: 16px 18px;
+  margin: 0 0 14px;
+  border: 0;
+  border-radius: var(--cp-radius-card);
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-card);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-status i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 4px rgba(179, 125, 44, 0.16);
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-status[data-online="true"] i {
+  box-shadow: 0 0 0 4px rgba(var(--cp-accent-emerald-rgb), 0.18);
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page :is(.diagnostic-folds, .card.diagnostic-fold) {
+  padding: 4px 16px;
+  margin: 0 0 14px;
+  border: 0;
+  border-radius: var(--cp-radius-card);
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-card);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-fold-body {
+  padding: 2px 0 14px;
+  display: grid;
+  gap: 8px;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-fold-body > p {
+  margin: 0;
+  line-height: 1.6;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-help {
+  gap: 0;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-help > div {
+  padding: 10px 0;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-help > div:first-child {
+  padding-top: 2px;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-help > div:last-child {
+  padding-bottom: 2px;
+}
+:root[data-cockpit-theme] .app-screen .diagnostics-page .diagnostic-pair .btn.ink-button {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  color: var(--cp-text-primary);
+  box-shadow: var(--cp-shadow-sm);
+}
+.app-screen .records-source .source-opt {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  border-radius: 16px;
+}
+.app-screen .records-source .source-opt.on {
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .settings-detail .vcard {
+  border: 0;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--glass-sheen),var(--glass-face);
+  margin-bottom: 10px;
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .settings-detail .vcard.selected { box-shadow: inset 0 0 0 1.5px var(--accent), var(--cp-shadow-card); }
+.app-screen .settings-detail .vcard .meta { white-space: normal; }
+.app-screen .settings-detail .vcard .info { text-align: start; }
+:root[data-cockpit-theme] .app-dialog .sheet {
+  background: var(--glass-sheen), var(--glass-raised);
+  border: 0;
+  border-top-left-radius: var(--cp-radius-sheet);
+  border-top-right-radius: var(--cp-radius-sheet);
+  box-shadow: var(--cp-shadow-card), var(--shadow-dialog);
+  -webkit-backdrop-filter: saturate(160%) blur(30px);
+  backdrop-filter: saturate(160%) blur(30px);
+}
+:root[data-cockpit-theme] .anchored-dialog.app-dialog .sheet {
+  border-radius: 24px;
+}
+.app-dialog:not(.anchored-dialog)::backdrop {
+  background: #091f373b;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.app-dialog .sheet .grabber { background: var(--text2); opacity: .48; }
+.app-screen .btn, .app-dialog .sheet .btn { border-radius: 999px; }
+.app-screen .btn.accent, .app-dialog .sheet .btn.accent {
+  background: linear-gradient(150deg,#ffffff2e,transparent 60%),var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--cp-shadow-card);
+  border: none;
+}
+:root[data-cockpit-theme] .app-screen .link { text-decoration: none; }
+.app-screen .field:focus-within, .app-dialog .field:focus-within { outline: 2px solid var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.app-screen,.app-dialog) :is(.btn,.login-alt-card,.iconbtn,.vcard) {
+    transition: transform 190ms var(--ease-out), opacity 180ms;
+  }
+  :is(.app-screen,.app-dialog) :is(.btn,.login-alt-card,.iconbtn,.vcard):enabled:active {
+    transform: scale(.97);
+  }
+}
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  .home :is(.hero-actions, .home-entries, .home-scene-card) {
+    -webkit-backdrop-filter: var(--cp-blur-glass) saturate(125%);
+    backdrop-filter: var(--rim-filter, var(--cp-blur-glass)) saturate(125%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-cockpit-theme] {
+    --glass-face: var(--cp-bg-surface-solid);
+    --glass-raised: var(--cp-bg-surface-solid);
+    --glass-sheen: none;
+    --cp-blur-glass: none;
+    --cp-bg-control: var(--cp-bg-subtle);
+  }
+  :root[data-cockpit-theme] .app-dialog .sheet, .app-dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .home .hero { background: var(--ground); }
+}
+
+.app-screen .period-summary, .app-screen .record-rows:not([data-view=cards]),
+.app-screen .record-rows[data-view=cards] .record-swipe,
+.app-screen .record-month > .record-fold-toggle {
+  background: var(--glass-sheen),var(--glass-face);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+  box-shadow: var(--cp-shadow-card);
+  border: 0;
+}
+.app-screen .period-summary {
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: var(--cp-radius-card);
+}
+.app-screen .record-month > .record-fold-toggle {
+  padding: 10px 14px 10px 16px;
+  min-height: 48px;
+  border-radius: 16px;
+}
+.app-screen .record-day > .record-fold-toggle {
+  padding: 2px 6px 2px 8px;
+}
+.app-screen .record-rows:not([data-view=cards]) {
+  padding-inline: 0;
+  overflow: hidden;
+  border-radius: var(--cp-radius-card);
+}
+.app-screen .record-rows:not([data-view=cards]) .trip-row {
+  padding: 11px 16px;
+}
+.app-screen .record-rows:not([data-view=cards]) :is(.record-swipe:not(:last-child), .record-block:not(:last-child) .record-swipe) .trip-row:not(.trip-card)::after {
+  left: 57px;
+  right: 16px;
+}
+.app-screen .record-rows:not([data-view=cards]) :is(.record-swipe:not(:last-child), .record-block:not(:last-child) .record-swipe) .trip-row.trip-row-with-map::after {
+  left: 95px;
+  right: 16px;
+}
+.app-screen .record-rows .trip-row:not(:active) { background: transparent; }
+.app-screen .record-list-heading {
+  top: calc(var(--page-top) + var(--tap-size) + 5px);
+  padding-block: 4px;
+  margin-bottom: 4px;
+  background: var(--glass-face);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+.app-screen .record-summary-note {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 12px;
+  padding: 8px 14px;
+  line-height: 1.55;
+  border-radius: 12px;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  color: var(--cp-text-secondary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-screen .appearance-controls {
+  background: var(--glass-face);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+
+/* Unified Liquid Glass Switches, Pickers, Steppers, Inputs & Subpage Controls */
+:is(.app-screen, .app-dialog) .switch {
+  background: var(--cp-bg-control);
+  box-shadow: inset 0 1px 2px var(--glass-shade), inset 0 0 0 1px var(--cp-border-strong);
+  transition: background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+:is(.app-screen, .app-dialog) .switch::after {
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(8, 24, 40, 0.28), inset 0 1px 0 #ffffff;
+}
+:is(.app-screen, .app-dialog) :is(.switch.on, .charge-option .switch.on) {
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+  box-shadow: inset 0 1px 1px #ffffff42, 0 2px 8px -2px rgba(var(--accent-rgb), 0.42);
+}
+:is(.app-screen, .app-dialog) .choice-trigger:not(.choice-palette, .drive-map .choice-trigger, .prep-seats .choice-trigger, .schedule-grid .choice-trigger) {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  border-radius: 14px;
+  color: var(--cp-text-primary);
+}
+:is(.app-screen, .app-dialog) :is(.choice-list:not(.time-wheel), .tariff-stepper, .charge-fee-form .fee-stepper, .schedule-grid label, .schedule-grid .schedule-readonly, .time-columns::before, .calendar-heading .iconbtn) {
+  border: 0;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.choice-row[aria-pressed="true"], .fee-stepper > button, .wrap-faces button[aria-pressed="true"], .ring-legend button[aria-pressed="true"]) {
+  border-color: transparent;
+  background: var(--glass-sheen), var(--glass-raised);
+  color: var(--accent);
+  box-shadow: var(--cp-shadow-sm);
+}
+.app-screen .record-list-heading button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.app-screen .record-list-heading button[aria-pressed="true"]::before {
+  border: 0;
+  border-radius: 11px;
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.choice-input, .choice-entry input, .settings-detail .field, .pin-form input, .prep-field input, .place-search-field, .command-auth-sheet .command-pin) {
+  border: 0;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--cp-text-primary);
+}
+:is(.app-screen, .app-dialog) :is(.btn.secondary:not(.climate-send), .confirm-btns .btn.ghost) {
+  border: 0;
+  background: var(--glass-sheen), var(--cp-bg-control);
+  color: var(--cp-text-primary);
+  box-shadow: var(--cp-shadow-sm);
+}
+.app-screen .record-face-switch span {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--cp-text-secondary);
+}
+.app-screen .record-range .range-menu {
+  border: 0;
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-float);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+.app-screen .climate-deck {
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-card);
+  -webkit-backdrop-filter: var(--cp-blur-glass);
+  backdrop-filter: var(--cp-blur-glass);
+}
+:is(.app-screen, .app-dialog) .climate-quick i {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.climate-quick [aria-pressed="true"] i, .climate-quick button:enabled:active i) {
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+  color: var(--on-accent);
+}
+:is(.app-screen, .app-dialog) .comfort-seat {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.comfort-actions .cabin-level:not([data-active="true"]), .comfort-tools .comfort-tool:not([aria-checked="true"], [data-running])) {
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-sm);
+}
+:is(.app-screen, .app-dialog) :is(.hint:not(.warn, .err), .note-inline, .background-lock-note) {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--cp-text-secondary);
+}
+:is(.app-screen, .app-dialog) .pill:not(.green, .warn, .err, .pending, .outline) {
+  background: var(--glass-sheen), var(--cp-bg-control);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--cp-text-secondary);
+}
+.app-screen .widget-picker button {
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-sm);
+  color: var(--cp-text-secondary);
+}
+.app-screen .widget-picker button[aria-pressed="true"] {
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--cp-shadow-sm);
+  color: var(--accent);
+}
+.app-screen .widget-pin-help {
+  margin-top: 12px;
+  align-items: flex-start;
+}
+.app-screen .widget-pin-help b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--cp-text-primary);
+}
+.app-screen .widget-pin-help p {
+  margin: 4px 0 10px;
+  line-height: 1.55;
+}
+.app-screen .widget-pin-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Harmonize CabinHandset media deck with Liquid Glass in both Day & Night modes */
+:root[data-cockpit-theme] .handset-panels > .handset-media {
+  --range-on: var(--accent);
+  --range-track: var(--cp-bg-control);
+  --media-muted: var(--cp-text-secondary);
+  color: var(--cp-text-primary);
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .handset-media :is(.media-buttons .iconbtn, .handset-volume-button) {
+  color: var(--cp-text-primary);
+  background: var(--glass-sheen), var(--glass-raised);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .handset-media .media-buttons .iconbtn:nth-child(2) {
+  background: linear-gradient(150deg, #ffffff2e, transparent 60%), var(--accent);
+  color: var(--on-accent);
+}
+:root[data-cockpit-theme] .handset-media .seg {
+  background: var(--glass-sheen), var(--glass-face);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .handset-media .seg button {
+  color: var(--cp-text-secondary);
+}
+:root[data-cockpit-theme] .handset-media .seg button[aria-pressed=true] {
+  background: var(--glass-sheen), var(--glass-raised);
+  color: var(--accent);
+  box-shadow: var(--cp-shadow-sm);
+}
+:root[data-cockpit-theme] .handset-media-actions .btn {
+  background: var(--glass-sheen), var(--glass-raised);
+  color: var(--cp-text-primary);
+  box-shadow: var(--cp-shadow-sm);
+}
